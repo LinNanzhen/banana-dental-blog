@@ -2,77 +2,107 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>尝试使用banana研究牙科通用任务及牙冠生成</title>
-<meta name="description" content="Nano Banana 牙科视觉探索性研究。评估预备体分区、多视角外冠面重建、深度校准及全景片异常牙定位。">
+<meta name="description" content="基于 Nano Banana 的口腔视觉研究。通过同视角三维旋转对照，比较直接反投影与几何约束后的外冠面，并评估预备体分区和全景片定位。">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#e7eef2;color:#142e42;font:clamp(16px,1.32vw,20px)/1.58 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1510px;margin:auto;background:white;--ink:#0b3049;--teal:#05685f}
-header{background:var(--ink);color:white;padding:1.5em 3.5% 1.7em;border-bottom:6px solid #38bcac}
-nav{display:flex;align-items:center;justify-content:space-between;font-size:.8em;color:#a6e5dc;letter-spacing:.08em}
-nav a{color:white;letter-spacing:0}
-h1{font-size:clamp(31px,3.6vw,58px);line-height:1.25;margin:.46em 0 .32em;letter-spacing:.01em;text-wrap:balance}
-p,figure,h2,h3{margin:0}h2{font-size:1.35em;line-height:1.35;color:var(--ink);border-top:3px solid;padding:.46em 0}
-h2 span{font:600 .85em/1.3 system-ui;color:var(--teal);margin-right:.55em}b,h3,a{color:var(--teal)}a{text-underline-offset:3px}
-section{margin:0 3.5%;padding:1em 0 0}
-.grid,.pair,.four,.methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.65em}
-.methods{grid-template-columns:1fr 1fr 1fr;gap:1.4em;padding-bottom:.2em;font-size:.93em}
-.methods p+p{border-left:1px solid #aac2cc;padding-left:1.4em}
-.pair,.four{gap:.45em}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-figure a{display:block}img{display:block;width:100%;height:auto}figure a:hover img{outline:3px solid #179489}
-figcaption,small,footer{font-size:.85em;color:#405969;line-height:1.5}figcaption{margin:.45em 0 .62em}
-table{border-collapse:collapse;width:100%;font-size:.9em;margin:.5em 0;line-height:1.45}
-td,th{padding:.38em .48em;text-align:right;border-bottom:1px solid #c7d5da}td:first-child,th:first-child{text-align:left}th{background:#e8f2f3;color:#143d50}
-aside{background:#e6f4f1;padding:1em 1.25em;border-left:5px solid var(--teal);margin:1.3em 3.5% .8em}
-aside p+p{margin-top:.35em}
-footer{padding:0 3.5% 1.4em}footer a{color:inherit}
-details{padding:1em 3.5% 2em;border-top:1px solid #bfcfd5;font-size:.94em}
-summary{cursor:pointer;color:var(--teal);font-weight:650}h3{font-size:1.1em;margin:1.25em 0 .3em}details p{max-width:60em;margin-bottom:.6em}
-@media screen and (max-width:900px){.grid,.methods{grid-template-columns:1fr;gap:1em}.methods p+p{border:0;padding:0}section,header,footer,details{padding-left:0;padding-right:0;margin:0 5%}header{margin:0;padding:1.4em 5%}aside{margin:1em 5%}nav{font-size:.75em;letter-spacing:0}h2{font-size:1.2em}.four{grid-template-columns:1fr 1fr}footer{padding-bottom:1em}.pair{gap:.4em}table{font-size:.84em}}
-@page{size:420mm 594mm;margin:0}
-@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white;font-size:18px;line-height:1.45}main{max-width:none}nav a,details{display:none}h1{font-size:58px}header{padding:1em 5%}section,aside{margin-left:5%;margin-right:5%}footer{padding:0 5%}td,th{padding:.23em .38em}h1{margin:.28em 0}figcaption{margin:.3em 0 .45em}aside{margin-top:.8em;padding:.7em 1em}a{text-decoration:none}}
-</style></head><body><main>
-<header>
-<nav><span>口腔医学　 /　探索性研究　　2026.12.16</span><a href="poster.pdf" download>下载 A2 海报 ↓</a></nav>
-<h1>尝试使用banana研究牙科通用任务及牙冠生成</h1>
-<p>研究目的　评估 Nano Banana 在口扫图像分区、多视角牙冠生成及全景片定位中的表现，检验二维轮廓一致性与三维几何误差的关系。</p>
-</header>
-<section class="methods">
-<p><b>研究材料</b>　CrownFusion 上颌右侧第一磨牙（FDI 16）开发与流程迁移各 1 例。DENTEX 验证集全景片 8 张，分两批评估。</p>
-<p><b>生成与重建</b>　以预备体、邻牙和对颌为条件生成外观图及深度图。经四点配准与反投影重建外冠面，分别评价原始输出和几何调整结果。</p>
-<p><b>评价指标</b>　计算轮廓交并比（IoU）、平均绝对深度误差（MAE）及空间冲突率。全景片按同类彩点与参考牙框一对一匹配，未出图时保留全部目标。</p>
+*{box-sizing:border-box}
+:root{--wine:#85233a;--ink:#2c2522;--muted:#6e625b;--rule:#dfd5c9;--paper:#faf7f1}
+body{background:var(--paper);color:var(--ink);font:18px/1.82 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main,header>div{width:min(940px,90%);margin:auto}
+header{text-align:center;padding:52px 0 0;background:linear-gradient(#f4ecdf,transparent 70%)}
+h1,h2{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(32px,4.1vw,43px);margin:14px 0 9px;letter-spacing:-.02em}
+h2{font-size:1.8em;margin:0 0 .65em}
+h3{font-size:1.15em;margin:1.65em 0 .55em;color:#722137}
+p{margin:.65em 0}small{font-size:14px;letter-spacing:.12em;color:var(--wine);font-weight:650}
+.sub{font-size:1.15em;color:var(--muted);margin:0 0 1.1em}
+a,b,strong,summary{color:var(--wine)}a{text-underline-offset:4px}
+nav,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px}
+nav a,button{font:550 15px/1.4 system-ui;text-decoration:none;border:1px solid #d6c8bb;background:#fffcf6;color:var(--ink);padding:8px 17px;border-radius:32px;cursor:pointer}
+nav a:first-child,button.play{background:var(--wine);border-color:var(--wine);color:white}
+button:hover,nav a:hover,button[aria-pressed=true]{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+figure{margin:1.25em 0}figcaption,footer,.legend{font-size:.87em;color:var(--muted);line-height:1.65}
+figcaption{margin-top:.75em}
+video,img{display:block;width:100%;height:auto;border-radius:12px}video{touch-action:pan-y;cursor:ew-resize;background:#f6f1e7}
+.hero{margin:25px auto 0;position:relative;width:min(390px,88%)}
+.hero video{aspect-ratio:1;border-radius:50%}
+.hero button{position:absolute;bottom:3%;right:3%;padding:6px 14px;font-size:14px}
+header figcaption{margin:12px auto 0;max-width:680px}
+section,details,footer{margin:2.4em 0 0;border-top:1px solid var(--rule);padding-top:2em}
+.legend{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:650;margin-bottom:.45em;color:#3d6070}
+.compare video{aspect-ratio:2}
+.controls{margin-top:15px}.controls button{padding:6px 14px}
+input[type=range]{display:block;width:100%;accent-color:var(--wine);margin:12px 0 0;cursor:pointer}
+.pair,.four{display:grid;gap:12px;grid-template-columns:1fr 1fr}.four{grid-template-columns:repeat(4,1fr)}
+figure a{display:block}figure a+a:not(.pair a,.four a){margin-top:10px}
+#geometry figure:first-of-type{max-width:735px;margin:1.2em auto}
+table{width:100%;border-collapse:collapse;line-height:1.5;font-size:.91em;margin:1.3em 0}
+td,th{padding:.62em .8em;text-align:right;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}th{background:#f0e9de}
+summary{cursor:pointer;font-weight:650}details{font-size:.93em}footer{padding-bottom:3em}
+@media(max-width:690px){h1 span{display:block!important}body{font-size:16px}header{padding-top:30px}h1{font-size:clamp(23px,6.7vw,36px)}.sub{font-size:1em;text-wrap:balance}nav{display:grid;grid-template-columns:auto auto}nav,.controls{gap:7px}nav a,.controls button{font-size:13px;padding:6px 11px}.four{grid-template-columns:1fr 1fr}.pair,.four{gap:7px}h2{font-size:1.5em}section,footer,details{padding-top:1.5em;margin-top:1.7em}table{font-size:.83em}td,th{padding:.5em .3em}small{font-size:12px;letter-spacing:.06em}.legend{font-size:13px}img{border-radius:6px}.hero{max-width:315px}}
+@media print{video,nav,button,input,.controls{display:none}}
+</style></head><body>
+<header><div>
+<small>口腔视觉研究　 ·　 2026 年 12 月 16 日</small>
+<h1>尝试使用banana研究<span style="display:inline-block">牙科通用任务及牙冠生成</span></h1>
+<p class="sub">预备体分区、多视角外冠面重建与全景片异常牙定位</p>
+<nav><a href="#rotation">三维对照</a><a href="#abstract">摘要</a><a href="#general">全景片评价</a><a href="poster.pdf">学术海报 PDF ↗</a></nav>
+<figure><div class="hero spin">
+<video loop muted playsinline preload="metadata" poster="media/context.jpg" src="media/context.mp4" aria-label="几何调整后的上颌右侧第一磨牙外冠及邻牙旋转展示"></video>
+<button class="play">播放</button></div>
+<figcaption><b>上颌右侧第一磨牙（FDI 16）</b>　玫瑰色为经本地几何调整后的外冠面，象牙色为邻牙。<br>旋转过程中牙列的相对位置保持不变，未模拟下颌运动。</figcaption></figure>
+</div></header>
+<main>
+<section id="rotation"><h2>从七张深度图到连续外冠面</h2>
+<p>我们将同一病例的七张候选深度图投回口扫坐标系。直接叠加后，各视角重建的牙尖高度与侧壁位置存在差异。以预备体、邻牙及对颌限定可用空间后，我们调整咬合面的尺寸与高度，并对侧壁进行插值和局部修正。</p>
+<figure class="spin compare">
+<div class="legend"><span>七视角直接反投影</span><b>几何约束后的外冠面</b></div>
+<video muted loop playsinline preload="metadata" poster="media/compare.jpg" src="media/compare.mp4" aria-label="同一病例直接反投影与几何调整后外冠面的同步旋转对照"></video>
+<input type="range" min="0" max="287" value="0" aria-label="逐帧查看旋转序列">
+<div class="controls"><button class="play">播放</button><button data-frame="0">颊侧</button><button data-frame="54">近中</button><button data-frame="108">腭侧</button><button data-frame="162">远中</button><button data-frame="252">咬合面</button></div>
+<figcaption><b>同步旋转对照。</b>两侧使用相同的正交相机、空间尺度和旋转轨迹。前四个方向均为 28° 斜视，咬合面为 90° 俯视。可左右拖动或选择方向定帧查看。左侧各视角独立连面，右侧连续曲面包含本地插值结果。</figcaption>
+</figure></section>
+<section id="abstract"><h2>摘要</h2>
+<p>通用图像生成模型能否在改变观察方向后保留牙冠的三维形态？我们以 Nano Banana 生成的外观图和深度图为输入，在两例上颌右侧第一磨牙上分别开展方法开发与流程迁移，并在口扫分区和全景片定位任务中考察模型对目标区域的识别与标记。</p>
+<p>开发病例中，咬合面和颊面两组外观图与深度图的轮廓交并比均超过 99.8%，但视角间仍存在深度偏差。迁移病例经本地调整后，外冠面与两侧邻牙及对颌牙均形成静态近接触。全景片试测中，两种提示各命中 7 颗阻生牙中的 5 颗，漏检分布不同。<b>这些结果支持将生成图用于外冠形态探索，尚不足以据此确认三维适配性或临床可用性。</b></p>
 </section>
-<section class="grid">
-<article id="mask"><h2><span>01</span>预备体分区与咬合面生成</h2>
+<section><h2>研究设计</h2>
+<p>牙冠实验采用 <a href="https://crownfusion.github.io/">CrownFusion</a> 的公开口扫数据。首先评估模型在已知牙体表面上的区域标记，再生成新的外冠面。设计时仅提供预备体、邻牙、对颌及相应的几何引导。技师冠用于本地对照，未参与生成、参数选择或补全。</p>
+<p>我们采用 20 mm 视场的正交相机，以四个定位点将回图配准至 1024 × 1024 网格，按预设灰度编码解码深度。评价分为三个层次：同一视角下的轮廓重合度、不同视角间的深度一致性，以及将冠面放回牙列后的空间关系。</p>
+<p>全景片实验另取 DENTEX 验证集的 8 张图像，分别考察四类异常牙定位与同片配对提示。两个数据集独立评价。</p></section>
+<section id="mask"><h2>从预备体分区到咬合面生成</h2>
+<p>我们首先在无纹理的口扫灰模上定位预备体，并尝试用不同颜色标记轴壁与肩台。随后在相同观察方向下生成候选冠，分别检查区域标记与外冠轮廓。</p>
 <figure><div class="four">
 <a href="images/input.png"><img src="images/input.png" alt="A　原始灰模"></a>
 <a href="images/red.jpg"><img src="images/red.jpg" alt="B　单色标记"></a>
 <a href="images/zones.jpg"><img src="images/zones.jpg" alt="C　红绿分区"></a>
 <a href="images/blue.png"><img src="images/blue.png" alt="D　候选冠"></a>
 </div><figcaption><b>图 1</b>　依次为口扫灰模、单色标记、双色分区和候选冠。洋红点用于配准。</figcaption></figure>
-<p>红、绿区域的表面法线倾角中位数分别为 71.5° 和 67.5°。缺少独立肩台标注，尚无法估计分割准确率。首轮蓝色候选冠覆盖预备体投影的 <b>99.96%</b>，仅反映二维覆盖。</p></article>
-<article id="crown"><h2><span>02</span>外观与深度的跨视角一致性</h2>
+<p>红、绿区域的表面法线倾角中位数分别为 71.5° 和 67.5°。缺少独立肩台标注，尚无法估计分割准确率。首轮蓝色候选冠覆盖预备体投影的 <b>99.96%</b>，仅反映二维覆盖。</p></section>
+<section id="crown"><h2>外观与深度的跨视角一致性</h2>
+<p>每个视角分别生成一张外观图和一张深度图。我们先计算两张图的轮廓交并比（IoU），再根据相机参数重建可见表面，将其投影到其他视角检查空间一致性。</p>
 <figure>
 <a href="images/views.png"><img src="images/views.png" alt="开发病例七视角外观与深度图"></a>
 <figcaption><b>图 2</b>　开发病例的咬合面及六个侧面。上排为外观，下排为候选深度。腭侧首次生成失败，图中采用重试结果。</figcaption></figure>
-<p>前期双视角试验中，咬合面与颊面的外观及深度轮廓 IoU 分别为 <b>99.945% 和 99.877%</b>。采用统一尺度和平移校正后，两个方向的重投影仍存在几何偏差。</p></article>
-</section>
-<section class="grid">
-<article><h2><span>03</span>七视角重建与深度校正</h2>
+<p>前期双视角试验中，咬合面与颊面的外观及深度轮廓 IoU 分别为 <b>99.945% 和 99.877%</b>。采用统一尺度和平移校正后，两个方向的重投影仍存在几何偏差。</p></section>
+<section id="geometry"><h2>七视角重建与深度校正</h2>
+<p>我们将侧面分为能与咬合面重投影相互核对的已知区，以及仅在侧面可见的待补区。前者以留出列的平均绝对深度误差（MAE）评价，后者统计越界或位于预备体后方的像素比例。</p>
 <figure>
 <a href="images/projection.png"><img src="images/projection.png" alt="不同颜色表示七个视角的直接反投影结果"></a>
 <figcaption><b>图 3</b>　开发病例。每种颜色对应一个视角的独立曲面。牙尖及侧壁存在错层，图中未进行曲面融合。</figcaption></figure>
 <table><tr><th>六个侧面的评价指标</th><th>校正前</th><th>校正后</th></tr>
 <tr><td>已知区 MAE 中位数（mm）</td><td>0.566</td><td><b>0.109</b></td></tr>
 <tr><td>待补区空间冲突像素占比</td><td>48.56%</td><td><strong>60.32%</strong></td></tr></table>
-<p>在重叠区拟合的深度校正降低了已知区误差，但待补区冲突率增加 <b>11.76 个百分点</b>。已知区以重投影冠面为参照，缺少独立深度真值。</p></article>
-<article><h2><span>04</span>外冠面重建与静态接触评价</h2>
+<p>在重叠区拟合的深度校正降低了已知区误差，但待补区冲突率增加 <b>11.76 个百分点</b>。已知区以重投影冠面为参照，缺少独立深度真值。</p></section>
+<section><h2>几何调整对静态接触的影响</h2>
+<p>在连续筛查的 27 例中，3 例通过候选终止线闭合及外扩检查。我们选取其中 1 例进行流程迁移。该例对应页面顶部的两组旋转展示，未使用技师冠。</p>
 <figure>
 <a href="images/second.jpg"><img src="images/second.jpg" alt="迁移病例的七视角生成结果"></a>
 <a href="images/contact.png"><img src="images/contact.png" alt="左侧直接反投影，右侧几何调整后，红色为重叠区域"></a>
 <figcaption><b>图 4</b>　迁移病例。上图为七视角输出。下图左侧为直接反投影，右侧为本地调整后的外冠面。青绿为外冠，蓝色为对颌牙，红色提示重叠，橙色提示近接触。</figcaption></figure>
-<p>直接回投时，<b>7 个视角中有 5 个</b>检出与对颌相交。经宽度调整、深度压缩、侧壁插值与局部凸度修正后，近中、远中和对颌均出现 0–50 μm 的局部间隙，静态网格检查未检出相交。</p></article>
-</section>
-<section id="general"><h2><span>05</span>全景片异常牙定位与同片配对评价</h2>
-<div class="grid"><article>
+<p>直接回投时，<b>7 个视角中有 5 个</b>检出与对颌相交。经宽度调整、深度压缩、侧壁插值与局部凸度修正后，近中、远中和对颌均出现 0–50 μm 的局部间隙，静态网格检查未检出相交。</p></section>
+<section id="general"><h2>全景片上的异常牙定位</h2>
+<p>为区分目标定位与三维重建误差，我们在另一种口腔影像上评估二维定位。模型按异常类别在全景片上标记彩点。仅当点的中心位于同类参考牙框内时记为命中，每个目标至多计一次。未返回图像时，所有参考目标均计为漏检。</p>
+<h3>四类异常牙的联合定位</h3>
 <figure><div class="pair">
 <a href="images/hits.png"><img src="images/hits.png" alt="P02 参考框匹配 5/5"></a>
 <a href="images/misses.png"><img src="images/misses.png" alt="P04 参考框匹配 0/5"></a>
@@ -81,8 +111,8 @@ summary{cursor:pointer;color:var(--teal);font-weight:650}h3{font-size:1.1em;marg
 <tr><td>阻生牙</td><td>4 / 8</td><td>2</td></tr>
 <tr><td>龋齿及深龋（分级计分）</td><td>1 / 12</td><td>2</td></tr>
 <tr><td>根尖周病变</td><td>1 / 3</td><td>3</td></tr></table>
-<p>首次出图 3/4。计入未出图请求后共命中 6/23，微平均 F1 为 <b>0.333</b>。其中 5 次命中来自同一张片。</p></article>
-<article><figure><div class="pair">
+<p>首次出图 3/4。计入未出图请求后共命中 6/23，微平均 F1 为 <b>0.333</b>。其中 5 次命中来自同一张片。</p></section>
+<section><h2>阻生第三磨牙的同片配对试验</h2><p>另取 4 张全景片，对每张影像分别提交单项与四类联合标注请求。下表仅统计阻生第三磨牙。</p><figure><div class="pair">
 <a href="images/single.jpg"><img src="images/single.jpg" alt="P16 单项提示命中两颗下颌阻生牙"></a>
 <a href="images/multi.jpg"><img src="images/multi.jpg" alt="P16 联合提示命中四颗阻生牙"></a>
 </div><figcaption><b>图 6</b>　同片配对。单项提示（左）标出两颗下颌阻生牙，联合提示（右）额外标出两颗上颌阻生牙。</figcaption></figure>
@@ -90,10 +120,11 @@ summary{cursor:pointer;color:var(--teal);font-weight:650}h3{font-size:1.1em;marg
 <tr><td>出图次数 / 提交次数</td><td>4 / 4</td><td>2 / 4</td></tr>
 <tr><td>阻生牙命中 / 目标</td><td>5 / 7</td><td>5 / 7</td></tr>
 <tr><td>阻生牙微平均 F1</td><td>0.833</td><td>0.833</td></tr></table>
-<p>两组共同命中 3 颗，另各命中 2 颗。单项提示漏标两颗上颌牙，联合提示因未出图漏检两颗下颌牙。</p></article></div></section>
-<aside><p><b>主要结论</b>　高二维轮廓重合度不足以推断三维几何一致性。迁移病例的静态近接触依赖本地几何调整，尚未获得可加工的完整全冠。全景片定位结果受任务类别和出图失败影响，现有样本不足以判断两种提示的优劣。</p>
-<p><b>研究局限</b>　牙冠实验限于同一牙位，视角和重复生成不构成独立病例。未验证边缘适配、内表面、材料厚度及动态咬合。全景片采用自定义点位评分，无法直接换算为临床诊断准确率。</p></aside>
-<footer id="sources">数据来源　Ye 等，<a href="https://crownfusion.github.io/">CrownFusion</a> · <a href="https://doi.org/10.11583/DTU.35039497">DTU FDI 16</a>　 /　Sezgin Er，<a href="https://doi.org/10.5281/zenodo.7812323">DENTEX 2023</a> · <a href="https://huggingface.co/datasets/ibrahimhamamci/DENTEX/blob/7b27ccc8e342dcb774f69adc6ca5e6c09fefce93/DENTEX/validation_triple.json">验证标注</a>　 /　图表与衍生图像按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 共享</footer>
+<p>两组共同命中 3 颗，另各命中 2 颗。单项提示漏标两颗上颌牙，联合提示因未出图漏检两颗下颌牙。</p></section>
+<section><h2>结论与局限</h2>
+<p>二维轮廓与三维表面需要分开评价。开发病例的深度校正降低了已知区误差，同时增加了待补区的空间冲突。迁移病例中，三向近接触主要来自后续几何处理，模型直接输出仍存在相交。两例均为同一牙位，重复生成和多视角无法增加独立病例数。</p>
+<p>目前仅完成外冠面重建。边缘适配、内表面、材料厚度、就位及动态咬合仍待验证。全景片采用自定义点位匹配，按目标数选片且未独立重复，现有证据不足以比较两种提示的优劣或推断临床诊断准确率。</p>
+</section>
 <details><summary>补充材料　实验设计、分阶段结果与评价边界</summary>
 <h3>一、口扫分区及轮廓重建</h3>
 <p>开发病例采用去龈裁切网格。咬合面结合常规颊腭侧、原九视角、咬合面结合 10° 颊腭侧的网格边界可见率分别约为 49%、82%、96%。该结果衡量相机遮挡。网格开口与解剖终止线需分别处理。</p>
@@ -120,4 +151,48 @@ summary{cursor:pointer;color:var(--teal);font-weight:650}h3{font-size:1.1em;marg
 <p>首批联合标注 4 次，追加单项观察 2 次，第二批配对提交 8 次。共 14 次请求，返回 11 张图。首批普通龋齿命中 0/9、深龋 1/3，改用牙体多边形匹配后四类微平均 F1 降至 0.278。追加单项观察命中 2/4 颗阻生牙。</p>
 <p>第二批两种提示均出图的两张片中，单项命中 3/5，联合命中 5/5。联合任务合并深浅龋后命中 2/18。该批按目标数量选片，提示定义存在差异，无独立重复。点位匹配不等同于官方检测 AP 或病灶轮廓评价。阻生牙分型缺乏独立标注。</p>
 <p>各阶段均采用 Gemini 网页图像生成，部分会话显示 Nano Banana 3，无法核实固定后端版本。下一阶段拟在 10 个预备体上比较可见区分割、局部补全、灰模深度推断与已知深度复写，每条件独立重复三次。该方案尚未执行。</p>
-</details></main></body></html>
+</details><footer id="sources">数据来源　Ye 等，<a href="https://crownfusion.github.io/">CrownFusion</a> · <a href="https://doi.org/10.11583/DTU.35039497">DTU FDI 16</a>　 /　Sezgin Er，<a href="https://doi.org/10.5281/zenodo.7812323">DENTEX 2023</a> · <a href="https://huggingface.co/datasets/ibrahimhamamci/DENTEX/blob/7b27ccc8e342dcb774f69adc6ca5e6c09fefce93/DENTEX/validation_triple.json">验证标注</a>　 /　图表、动画与衍生图像按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 共享<p>三维展示使用本研究的显示网格逐帧渲染，直接回投采用降采样显示，测量使用完整分辨率。研究页面布局参考 <a href="https://crownfusion.github.io/">CrownFusion</a>。<a href="poster.pdf">下载 A2 静态海报</a></p></footer></main>
+<script>
+for (const box of document.querySelectorAll('.spin')) {
+ const video=box.querySelector('video'), play=box.querySelector('.play'), slider=box.querySelector('input')
+ const angles=box.querySelectorAll('[data-frame]')
+ let auto=!matchMedia('(prefers-reduced-motion: reduce)').matches
+ function update(){
+   const frame=Math.round(video.currentTime*24)%288
+   if(slider) slider.value=frame
+   for(const button of angles) button.setAttribute('aria-pressed',video.paused && frame===Number(button.dataset.frame))
+   play.textContent=video.paused?'播放':'暂停'
+ }
+ function seek(frame){
+   auto=false
+   video.pause()
+   video.currentTime=(Number(frame)+.1)/24
+   update()
+ }
+ function start(){video.play().catch(update)}
+ play.onclick=()=>{auto=video.paused; if(auto) start(); else video.pause()}
+ for(const button of angles) button.onclick=()=>seek(button.dataset.frame)
+ if(slider) slider.oninput=()=>seek(slider.value)
+ let origin,first
+ video.onpointerdown=e=>{
+   if(!e.isPrimary)return
+   video.setPointerCapture(e.pointerId)
+   origin=e.clientX
+   first=Math.round(video.currentTime*24)
+ }
+ video.onpointermove=e=>{
+   if(!video.hasPointerCapture(e.pointerId)||!e.isPrimary||Math.abs(e.clientX-origin)<2)return
+   seek((first+Math.round((e.clientX-origin)*288/video.clientWidth)%288+288)%288)
+ }
+ video.onpointerup=e=>{
+   if(e.isPrimary&&Math.abs(e.clientX-origin)<2)play.click()
+ }
+ for(const event of ['timeupdate','play','pause','seeked'])video.addEventListener(event,update)
+ new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting) video.pause()
+   else if(auto) start()
+ },{threshold:.15}).observe(video)
+ update()
+}
+</script>
+</body></html>
