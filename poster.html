@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Nano Banana for Dental Imaging and Crown Generation</title>
+<style>
+@page{size:420mm 594mm;margin:0}
+*{box-sizing:border-box;print-color-adjust:exact}
+body{margin:0;background:#e7e3de;color:#292425;font:22px/1.32 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:420mm;min-height:593mm;background:#fffcf7;margin:auto;padding:42px 68px 20px}
+header{border-top:9px solid #85233a;padding-top:20px}
+header div,footer{display:flex;justify-content:space-between;align-items:center;gap:20px}
+small{font-size:18px;letter-spacing:2.4px;text-transform:uppercase;font-weight:600;color:#78223a}
+h1{font:normal 55px/1.03 Georgia,serif;letter-spacing:-2px;margin:16px 0 24px}
+h1 b{font-weight:normal;color:#85233a}
+h2{font-size:29px;line-height:1.2;border-top:2px solid #403936;padding:11px 0;margin:0 0 2px}
+h2 span{color:#922442;margin-right:15px;font-size:23px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-bottom:19px}
+article{min-width:0}
+.pair,.four,.labels{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.four{grid-template-columns:repeat(4,1fr)}
+img{width:100%;display:block}
+.labels,.label{font-size:19px;color:#55494a;text-align:center;line-height:1.3;margin-top:6px;font-weight:500}
+p{margin:10px 0 0;font-size:21px;line-height:1.36}
+b,strong{color:#83233a}
+table{border-collapse:collapse;width:100%;font-size:20px;line-height:1.3;margin-top:14px}
+td,th{padding:6px 9px;border-bottom:1px solid #d9cfc6;text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{background:#f1e9e0;font-weight:600}
+.legend{display:flex;gap:18px;justify-content:center;margin:10px 0;font-size:18px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px}
+aside{padding:17px 25px;background:#71233a;color:white;font-size:22px;line-height:1.34}
+footer{font-size:17px;color:#5b5150;line-height:1.45;margin-top:17px}
+a{color:inherit;text-underline-offset:3px}
+</style></head><body><main>
+<header><div><small>Dental imaging　 /　 Exploratory study</small><small>16 December 2026</small></div>
+<h1><b>Nano Banana</b> for Dental Imaging and Crown Generation</h1><div style="font-size:21px;margin:-6px 0 21px;color:#604c49">Two maxillary first molars for crown reconstruction　 ·　 Two preparations for depth calibration　 ·　 Eight panoramic radiographs</div></header>
+<section>
+<article><h2><span>01</span>Preparation mapping and crown synthesis</h2>
+<div class="four"><img src="images/input.png"><img src="images/red.jpg"><img src="images/zones.jpg"><img src="images/blue.png"></div>
+<div class="four label"><div>Input scan</div><div>Region mask</div><div>Two regions</div><div>Candidate crown</div></div>
+<p>FDI 16. The candidate crown covered <b>99.96%</b> of the projected preparation. No independent shoulder labels were available.</p>
+</article>
+<article><h2><span>02</span>Multiview image and depth generation</h2>
+<img src="images/views.png">
+<p>One occlusal and six oblique views. Top, generated anatomy. Bottom, predicted depth.</p>
+</article></section>
+<section>
+<article><h2><span>03</span>Reconstruction from seven depth maps</h2>
+<img src="media/compare.jpg">
+<div class="labels"><div>Direct back-projection</div><div>After geometric adjustment</div></div>
+<p>Transfer case. Intersections with opposing teeth occurred in 5/7 views. None were detected after adjustment.</p>
+</article>
+<article><h2><span>04</span>Comparison with a technician-designed crown</h2>
+<img src="results/distance.jpg">
+<div class="labels"><div>Reference to reconstruction</div><div>Reconstruction to reference</div></div>
+<div class="legend"><span><i style="background:#46bccc"></i>≤0.10</span><span><i style="background:#82d9a0"></i>0.10–0.30</span><span><i style="background:#f3d66b"></i>0.30–0.50</span><span><i style="background:#fb954e"></i>0.50–1.00</span><span><i style="background:#ed5264"></i>&gt;1.00 mm</span></div>
+<p>Development case. Mean bidirectional distance to the technician reference was <b>0.354 mm</b>.</p>
+</article></section>
+<section>
+<article><h2><span>05</span>Depth calibration across views</h2>
+<div class="pair"><img src="images/linear.png"><img src="images/local.png"></div>
+<div class="labels"><div>Linear calibration</div><div>Local correction</div></div>
+<p>Transfer case. Relative to the occlusal reference, red indicates nearer surfaces and blue more distant surfaces (±0.60 mm). Gray regions were excluded.</p>
+<table><tr><th>Mean absolute error</th><th>Linear</th><th>Local</th></tr>
+<tr><td>Six views, held-out columns</td><td>0.322 mm</td><td>0.293 mm</td></tr>
+<tr><td>Palatal view alone</td><td>0.417 mm</td><td>0.487 mm</td></tr></table>
+</article>
+<article><h2><span>06</span>Transfer of depth calibration across teeth</h2>
+<div style="display:grid;grid-template-columns:44% 1fr;align-items:center;gap:20px">
+<img src="results/exp21-1.png">
+<div><p><b>Columns</b><br>Grayscale, narrow-range grayscale and RGB.</p>
+<p><b>Rows</b><br>Two runs on preparation A and one on B. Direct depth errors saturate at ±2 mm.</p></div></div>
+<table><tr><th>Preparation B</th><th>Direct MAE</th><th>Calibrated on A</th></tr>
+<tr><td>Grayscale</td><td>0.740 mm</td><td>0.879 mm</td></tr>
+<tr><td>Narrow range</td><td>0.809 mm</td><td>0.953 mm</td></tr>
+<tr><td>RGB</td><td>0.760 mm</td><td>1.561 mm</td></tr></table>
+</article></section>
+<section>
+<article><h2><span>07</span>Localization on panoramic radiographs</h2>
+<div class="pair"><img src="images/hits.png"><img src="images/misses.png"></div>
+<div class="labels"><div>5 of 5 targets matched</div><div>0 of 5 targets matched</div></div>
+<p>Four radiographs, one failed request. Points matched <b>6/23</b> same-class tooth boxes (micro-F1 0.333).</p>
+</article>
+<article><h2><span>08</span>Impacted third molars under paired prompts</h2>
+<div class="pair"><img src="images/single.jpg"><img src="images/multi.jpg"></div>
+<div class="labels"><div>Single task · 2 of 4</div><div>Joint task · 4 of 4</div></div>
+<p>Four additional radiographs. Both prompts matched <b>5/7</b> targets. Image return rates were 4/4 and 2/4, respectively.</p>
+</article></section>
+<aside>High silhouette overlap did not ensure 3D consistency. Internal fit and dynamic occlusion remain unverified.</aside>
+<footer><div>Data　<a href="https://crownfusion.github.io/">Ye et al. · CrownFusion</a>　 /　<a href="https://doi.org/10.11583/DTU.35039497">DTU FDI 16</a>　 /　<a href="https://doi.org/10.5281/zenodo.7812323">Er · DENTEX 2023</a>　 /　<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div><a href="https://linnanzhen.github.io/banana-dental-blog/">Interactive report and supplementary results ↗</a></footer>
+</main></body></html>
