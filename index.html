@@ -1,129 +1,123 @@
 <!doctype html>
-<html lang="zh-CN">
-<head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>尝试使用banana研究牙科通用任务及牙冠生成</title>
-<meta name="description" content="从预备体分割、七视角牙冠重建，到全景片上的阻生牙定位，我们用几组失败的实验追问图像模型究竟保留了多少几何信息。">
+<meta name="description" content="Nano Banana 牙科视觉探索性研究。评估预备体分区、多视角外冠面重建、深度校准及全景片异常牙定位。">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#192e34;font:18px/1.95 system-ui,sans-serif}main{max-width:786px;margin:auto;padding:4vw 6% 80px;box-sizing:content-box}header,footer{border-top:2px solid;padding-top:20px}small,figcaption,footer,nav{font-size:15px;color:#476066}h1,h2,h3{line-height:1.42;text-wrap:balance}h1,h2{font-family:Georgia,"Songti SC",serif}h1{font-size:clamp(32px,5.3vw,54px);letter-spacing:-.035em;margin:36px 0 14px}h2{font-size:1.62em;margin:3em 0 1em}h3{margin:2em 0 .6em}a,b,summary{color:#006960;text-underline-offset:4px}nav{display:flex;gap:1.2em;flex-wrap:wrap;margin:28px 0}header p{font-size:1.14em}figure,details{margin:2em 0;padding:5%;background:#edf2ef;border-radius:5px}figcaption{margin-top:1em}table{width:100%;border-collapse:collapse;font-size:.88em;line-height:1.55;font-variant-numeric:tabular-nums}td,th{padding:10px 5px;text-align:right;border-bottom:1px solid #c5cfcb}td:first-child,th:first-child{text-align:left}summary{cursor:pointer;font-weight:bold}details{font-size:.94em}footer{margin-top:4em;overflow-wrap:anywhere}.bar{display:grid;grid-template-columns:4em 1fr 4.6em;align-items:center;font-size:.89em;margin:6px 0}.bar i{background:#10776c;height:14px}.bar em{font-style:normal;text-align:right}.bad i{background:#b85130}strong{background:linear-gradient(transparent 68%,#f7e295 68%)}@media(max-width:570px){body{font-size:16px}table{font-size:13px}nav{gap:.8em}td,th{padding:9px 3px}}
-
-h1{font-size:clamp(30px,4.6vw,46px)}
-.photos{padding:0;background:none}
-.shots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
-.shots a{display:block;font-size:14px;text-decoration:none;line-height:1.55;font-weight:600}
-.shots img{width:100%;height:auto;display:block;border-radius:7px;margin-bottom:6px}
-.shots a:hover img{outline:2px solid #10776c}
-.photos figcaption{border-left:3px solid #9dbab1;padding-left:14px;margin-top:12px}
-@media(max-width:560px){.shots{gap:7px}.shots a{font-size:12px}.photos figcaption{font-size:14px}.shots.trio{grid-template-columns:1fr 1fr}.trio a:first-child{grid-column:1/-1;width:50%;margin:auto}}
-</style></head><body>
-<main id="top">
-<header><small>研究手记　 /　口腔视觉实验　 ·　 2026.12.16</small>
+*{box-sizing:border-box}body{margin:0;background:#e7eef2;color:#142e42;font:clamp(16px,1.32vw,20px)/1.58 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1510px;margin:auto;background:white;--ink:#0b3049;--teal:#05685f}
+header{background:var(--ink);color:white;padding:1.5em 3.5% 1.7em;border-bottom:6px solid #38bcac}
+nav{display:flex;align-items:center;justify-content:space-between;font-size:.8em;color:#a6e5dc;letter-spacing:.08em}
+nav a{color:white;letter-spacing:0}
+h1{font-size:clamp(31px,3.6vw,58px);line-height:1.25;margin:.46em 0 .32em;letter-spacing:.01em;text-wrap:balance}
+p,figure,h2,h3{margin:0}h2{font-size:1.35em;line-height:1.35;color:var(--ink);border-top:3px solid;padding:.46em 0}
+h2 span{font:600 .85em/1.3 system-ui;color:var(--teal);margin-right:.55em}b,h3,a{color:var(--teal)}a{text-underline-offset:3px}
+section{margin:0 3.5%;padding:1em 0 0}
+.grid,.pair,.four,.methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.65em}
+.methods{grid-template-columns:1fr 1fr 1fr;gap:1.4em;padding-bottom:.2em;font-size:.93em}
+.methods p+p{border-left:1px solid #aac2cc;padding-left:1.4em}
+.pair,.four{gap:.45em}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+figure a{display:block}img{display:block;width:100%;height:auto}figure a:hover img{outline:3px solid #179489}
+figcaption,small,footer{font-size:.85em;color:#405969;line-height:1.5}figcaption{margin:.45em 0 .62em}
+table{border-collapse:collapse;width:100%;font-size:.9em;margin:.5em 0;line-height:1.45}
+td,th{padding:.38em .48em;text-align:right;border-bottom:1px solid #c7d5da}td:first-child,th:first-child{text-align:left}th{background:#e8f2f3;color:#143d50}
+aside{background:#e6f4f1;padding:1em 1.25em;border-left:5px solid var(--teal);margin:1.3em 3.5% .8em}
+aside p+p{margin-top:.35em}
+footer{padding:0 3.5% 1.4em}footer a{color:inherit}
+details{padding:1em 3.5% 2em;border-top:1px solid #bfcfd5;font-size:.94em}
+summary{cursor:pointer;color:var(--teal);font-weight:650}h3{font-size:1.1em;margin:1.25em 0 .3em}details p{max-width:60em;margin-bottom:.6em}
+@media screen and (max-width:900px){.grid,.methods{grid-template-columns:1fr;gap:1em}.methods p+p{border:0;padding:0}section,header,footer,details{padding-left:0;padding-right:0;margin:0 5%}header{margin:0;padding:1.4em 5%}aside{margin:1em 5%}nav{font-size:.75em;letter-spacing:0}h2{font-size:1.2em}.four{grid-template-columns:1fr 1fr}footer{padding-bottom:1em}.pair{gap:.4em}table{font-size:.84em}}
+@page{size:420mm 594mm;margin:0}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white;font-size:18px;line-height:1.45}main{max-width:none}nav a,details{display:none}h1{font-size:58px}header{padding:1em 5%}section,aside{margin-left:5%;margin-right:5%}footer{padding:0 5%}td,th{padding:.23em .38em}h1{margin:.28em 0}figcaption{margin:.3em 0 .45em}aside{margin-top:.8em;padding:.7em 1em}a{text-decoration:none}}
+</style></head><body><main>
+<header>
+<nav><span>口腔医学　 /　探索性研究　　2026.12.16</span><a href="poster.pdf" download>下载 A2 海报 ↓</a></nav>
 <h1>尝试使用banana研究牙科通用任务及牙冠生成</h1>
-<p>从 Nano Banana 的分割能力出发，我们试着让它设计一颗磨牙，最后又回到一张全景片、几个彩色的点。</p>
-<nav><a href="#mask">01　分割</a><a href="#crown">02　牙冠设计</a><a href="#general">03　通用任务</a><a href="#sources">实验说明</a></nav></header>
-<p>有一次，我们把生成的牙冠从两个角度拆开看。咬合面上，外观图和深度图的轮廓重合度达到 99.945%。转到脸颊这一侧，仍有 99.877%。连我们画在底下的黄色引导线，模型也跟得很紧，平均只差 0.67 个像素。</p>
-<p>可当我们把第一张图里的牙冠转过去，它对不上第二张图。</p>
-<p>这大概是整个实验最值得回看的时刻。两张图单独看都很有说服力。要把它们做成一颗牙，就得回答一个更苛刻的问题。<strong>从上面看到的那道沟，转到侧面，还是同一道沟吗？</strong></p>
-<h2 id="mask">01　先让它把牙齿涂出来</h2>
-<p>最开始打动我们的是分割。拿一张没有颜色和纹理的口扫灰模，给 Nano Banana 几句文字，它就能在一排牙里找到中间那颗磨小了的牙，把不同区域涂上颜色。我们甚至开始琢磨提示词的顺序。先让它找出四周的轴壁，再去找靠近牙龈的一圈肩台，会不会更准？</p>
-<figure class="photos"><div class="shots trio" style="--n:3"><a href="images/input.png" aria-label="放大查看两颗邻牙之间的预备体"><img loading="lazy" width="512" height="512" src="images/input.png" alt="两颗邻牙之间的预备体">口扫灰模 ↗</a><a href="images/red.jpg" aria-label="放大查看预备体边缘的红色区域"><img loading="lazy" width="2048" height="2048" src="images/red.jpg" alt="预备体边缘的红色区域">单色标记 ↗</a><a href="images/zones.jpg" aria-label="放大查看预备体外圈红色和内侧绿色区域"><img loading="lazy" width="2048" height="2048" src="images/zones.jpg" alt="预备体外圈红色和内侧绿色区域">双色分区 ↗</a></div><figcaption>最初的分割试验。对照同一视角的灰模和两次模型回图，注意中央牙体左侧的红绿交界。四角洋红点用于配准。颜色表示模型给出的候选区域，未经专家逐点确认。本文所有实验图均可点击放大。</figcaption></figure>
-<p>肉眼看，分步画似乎更清楚。但把颜色映射回已知曲面后，红、绿两区的表面法线倾角中位数分别约为 71.5° 和 67.5°。颜色确实大体落在目标牙上，单凭这点角度差，我们还认不出哪一圈就是肩台。分步提示有没有优势，也没有做过独立的标注对照。</p>
-<p>接着我们发现，有些地方相机压根看不到。拿这颗已经裁切的牙做遮挡检查，单从正上方看，网格开口那圈边界完全不可见。换几个角度，情况就变了。</p>
-<figure><b>换个角度，这圈边能看见多少？</b>
-<svg viewBox="0 0 340 120" width="100%" role="img" aria-label="咬合加常规颊腭侧约49%，九视角约82%，咬合加低角度颊腭侧约96%">
-<path stroke="#d5dfdb" stroke-width="12" d="M130 25h170M130 60h170M130 95h170"/>
-<path stroke="#10776c" stroke-width="12" d="M130 25h83.3M130 60h139.4M130 95h163.2"/>
-<g font-size="12" fill="#192e34"><text x="0" y="29">咬合面＋常规颊腭侧</text><text x="0" y="64">原有九个视角</text><text x="0" y="99">咬合面＋10° 颊腭侧</text><text x="309" y="29">49%</text><text x="309" y="64">82%</text><text x="309" y="99">96%</text></g></svg>
-<figcaption>同一例的几何可见率估计。网格开口仅用来测遮挡，不能替代解剖终止线。这些百分比也不能当作分割准确率。</figcaption></figure>
-<p>对分割来说，我们手上已经有一颗三维的牙。只要知道相机在哪里，就能查到每个可见像素落在哪个三角面上。看不到的地方，可以留空，再从别的角度补。</p>
-<p>于是有了一个诱人的想法。既然它这么会沿着已有结构画，能不能让它把缺少的那一部分也画出来？</p>
-<h2 id="crown">02　把七张图放回同一个空间</h2>
-<p>我们挑了一颗上颌右侧第一磨牙。把它想象成两颗邻牙之间的一座小山，山体是磨小后的预备体。我们要给它做一个外壳，两边要够到邻牙，顶上的牙尖又不能伸进对面的牙。对颌牙一放回来，留给每个牙尖的高度都不一样。</p>
-<p>这里有个很容易走的捷径。把一颗天然牙遮掉，叫模型补全，再和原牙比较。这样能测补图，却绕过了修复最关心的问题。我们决定把真实预备体、邻牙和对颌留在设计条件里。技师做的参考冠只在本地用来检验，不给模型看，也不用来选参数。</p>
-<h3>轮廓能围出一颗牙，围不出窝沟</h3>
-<p>第一版很朴素。让模型把新牙冠画成蓝色，再提取蓝色的剪影。第一张图就覆盖了预备体投影的 99.96%。从上面和斜侧面量，蓝冠在同一方向的可见宽度只差 0.21 mm。</p>
-<figure class="photos"><div class="shots" style="--n:2"><a href="images/input.png" aria-label="放大查看中央预备体与邻牙"><img loading="lazy" width="512" height="512" src="images/input.png" alt="中央预备体与邻牙">生成前 ↗</a><a href="images/blue.png" aria-label="放大查看蓝色候选牙冠及两侧灰色邻牙"><img loading="lazy" width="512" height="512" src="images/blue.png" alt="蓝色候选牙冠及两侧灰色邻牙">生成后 ↗</a></div><figcaption>首轮咬合面设计。同一视角下，蓝色区域已经有了牙尖和窝沟。两边邻牙的位置可以直接比较，竖直方向的间隙还看不出来。</figcaption></figure>
-<p>为检验方法的上限，我们单独用技师冠的九张真实可见剪影做了对照。从九个方向往里切，留下每个方向都允许存在的体积。重建包络仍未闭合，从包络到参考冠的平均采样距离为 1.243 mm，反向为 0.246 mm。这组数字只衡量轮廓重建方法。想象把牙尖之间的凹沟填平，只要外沿没动，许多角度的剪影根本不会变。</p>
-<p>那就请模型直接给每个像素写一个高度。我们约定用灰度编码深度，越亮越靠近相机。第一轮一次要八张图，部分深度图和法线图跟着原来的预备体走了。缩到四张，才有了开头那组几乎完美的轮廓。把灰度换成毫米，两边的深度却找不到一套共用的缩放和平移。</p>
-<p>我们先检查自己的尺子。在已知三维模型上，投影再投回去的位置误差约为 10⁻¹³ 像素，测试中 8 位量化的最大深度误差约为 0.032 mm。再拿十颗已知形态的天然磨牙单独测，十颗的局部高差都被放大了。沿用事先固定的校正公式，逐牙平均绝对误差从 1.119 降到 0.548 mm，九颗改善，一颗变差。</p>
-<h3>看得见的地方变准了，新长出来的侧壁呢？</h3>
-<p>从正上方转到 40°，我们试了两种提示，各做三次。一种把俯视图直接交给模型，另一种先在本地把已估计的表面转到 40°，让它沿着新视角往下补。后者更能保住已有形态。再做三组各三次，加入预备体深度后，三轮里落到预备体后方的冲突都减少了，但颊沟仍会跑偏。</p>
-<p>再往回追，发现起点就偏小。三次不同条件的咬合面生成都覆盖了约 99.8% 的预备体，朝牙弓中线的那一侧，相对参考冠却分别缩进了 1.33、1.50、1.39 mm。<strong>完全盖住里面那颗小牙，离碰到旁边那颗牙还差一截。</strong></p>
-<p>我们沿候选终止线裁切预备体，另做了一份向外偏移 20 μm 的表面，保留原线。用一张咬合面带出六个侧面，再利用两边都看得到的区域校正深度。这一步出现了方向相反的两个结果。</p>
-<figure class="photos"><div class="shots" style="--n:1"><a href="images/views.png" aria-label="放大查看七个视角的外观与候选深度双图"><img loading="lazy" width="1400" height="400" src="images/views.png" alt="七个视角的外观与候选深度双图">开发病例 · 七视角生成 ↗</a></div><figcaption>每列对应一个视角，上排是生成的外观，下排是同视角的候选深度。第一列从咬合面俯视，其余六列围绕牙冠观察。腭侧首次未出图，图中使用重试结果。</figcaption></figure>
-<figure><b>同一次校正，已知区与待补区分开看</b>
-<p>六个侧面已知区的平均绝对误差中位数</p>
-<div class="bar">校正前<i style="width:94.33%"></i><em>0.566 mm</em></div>
-<div class="bar">校正后<i style="width:18.17%"></i><em>0.109 mm</em></div>
-<p>待补区中至少有一项空间冲突的像素占比</p>
-<div class="bar bad">校正前<i style="width:48.56%"></i><em>48.56%</em></div>
-<div class="bar bad">校正后<i style="width:60.32%"></i><em>60.32%</em></div>
-<figcaption>同一颗牙的六个侧面。上图满刻度 0.60 mm，下图满刻度 100%。已知区能和已有冠面互相核对，待补区只能先查越界、穿入等冲突。</figcaption></figure>
-<p>后来我们又试了筛掉冲突点、在图中放校准点、让下一视角看见前面的结果，以及先生成三次咬合面再按可用空间和邻接筛选。改善最明显的一轮，参考冠可见区覆盖率从 87.57% 升到 93.61%。但我们同时改了好几件事，很难单独归功于哪一步。</p>
-<figure class="photos"><div class="shots" style="--n:1"><a href="images/projection.png" aria-label="放大查看七个视角分别着色的外冠面在三维空间中的错层"><img loading="lazy" width="1120" height="800" src="images/projection.png" alt="七个视角分别着色的外冠面在三维空间中的错层">开发病例 · 七层三维叠加 ↗</a></div><figcaption>回看上面七组图直接反投影的结果。每种颜色代表一个视角。沿牙尖和下缘能看到各层彼此错开，底部还有缺口。这里保留各层，尚未融合。</figcaption></figure>
-<details><summary>展开七视角对照，看看哪些改动没能奏效</summary>
-<p>在同一种过滤规则下，各视角独立连面，允许叠层。下表的误差是与技师冠相比的平均绝对深度差。</p>
-<table><tr><th>同一开发病例</th><th>可见区覆盖</th><th>深度差</th></tr>
-<tr><td>独立生成六侧面</td><td>87.57%</td><td>0.538 mm</td></tr>
-<tr><td>两侧加入校准与历史视图</td><td>80.28%</td><td>0.768 mm</td></tr>
-<tr><td>筛选起始咬合面后重做六侧</td><td>93.61%</td><td>0.515 mm</td></tr></table>
-<p>只看三组共同覆盖的像素，误差依次为 0.518、0.765、0.482 mm。筛除冲突时，保守的一档移除了 70,856 个候选点，覆盖少了 1.45 个百分点。更严格的两档丢失了大片侧壁。</p>
-<p>我们还只换两个侧面，每种条件各做三次。无内部点、中央一点、三点引导下，近颊侧上缘偏差从 3.08 到 1.20 再到 0.17 像素，远腭侧却是 1.52、1.37、1.56 像素。三组与技师冠的双向表面距离均值都在 0.49 mm 左右。</p>
-<p>另一次修正把两面在留出列上的误差从 0.913、0.773 mm 降到 0.059、0.041 mm。相对技师冠的双向表面距离却从 0.354 升到 0.484 mm。视图之间更合拍，也可能一起偏离参考。</p></details>
-<h3>终于碰到了，功劳算谁的？</h3>
-<p>换第二例之前，我们按原有条件连续检查了 27 例，只有 3 例通过候选线闭合和外扩检查。选中的一例，360 个方向里仍有 346 个转折较弱。光是找出牙冠应该在哪里收边，就已经限制了这条流程能用在哪些牙上。</p>
-<p>第二例直接读出七张深度图，五个视角的候选表面与对颌相交。我们在本地把咬合面向近中和远中分别伸展约 17% 和 14%，压缩深度、限制高度、插值补齐侧壁。六个侧面里，仅两个通过预设的误差检查，参与局部修正。</p>
-<figure class="photos"><div class="shots" style="--n:1"><a href="images/second.jpg" aria-label="放大查看第二例咬合面及六个侧面的灰模和深度图"><img loading="lazy" width="1890" height="578" src="images/second.jpg" alt="第二例咬合面及六个侧面的灰模和深度图">第二例 · 七视角生成 ↗</a><a href="images/contact.png" aria-label="放大查看左侧原图直接回投出现红色穿插区，右侧经本地约束的连续外冠面"><img loading="lazy" width="1500" height="930" src="images/contact.png" alt="左侧原图直接回投出现红色穿插区，右侧经本地约束的连续外冠面">第二例 · 同一牙列下的三维对照 ↗</a></div><figcaption>上图是第二例的十四张回图。下图截自本地三维查看器，米白色是邻牙，蓝色是对颌牙，青绿色是候选外冠。左图红色区域提示与对颌重叠，右图经过本地几何调整，橙色标出近接触。静态截图只展示当前观察角度。</figcaption></figure>
-<table><tr><th>第二例的三个阶段</th><th>两侧邻牙</th><th>对颌牙</th></tr>
-<tr><td>直接解码</td><td>远中留缝</td><td>五个视角相交</td></tr>
-<tr><td>连成外冠面后</td><td>两侧留缝</td><td>近接触</td></tr>
-<tr><td>再调侧面凸度和咬合高度</td><td>两侧近接触</td><td>近接触</td></tr></table>
-<p>到最后，三个方向都找到了 0–50 μm 的局部间隙，网格检查未检出相交。这是我们给静态模拟定的“近接触”。没有测受力，也没有让下颌做侧向运动。</p>
-<p><strong>我们得到了一张经过大量几何调整的连续外冠面。</strong> 最后那一点接触主要是本地计算调出来的。内表面、厚度、边缘适配和就位都还没有完整验证，离可加工的全冠仍有距离。</p>
-<h3>如果连形状都给它，只让它报深度呢？</h3>
-<p>在第二例已有的重叠区域，局部校正让留出列和留出行的误差分别下降约 9% 和 16%。但拿生成的顶面去校准生成的侧面，两张图可能共享同一个错误。于是我们把任务又退了一步，直接给它一颗真实扫描过、每个像素深度都已知的预备体。</p>
-<p>第一轮试了四种画法，红蓝渐变标尺拿到最小的直接误差。可当我们重复生成，再把学到的校准参数锁住，换一颗牙，结果变了。</p>
-<figure><b>在一颗牙上校准，换一颗牙还能用吗？</b>
-<table><tr><th>深度编码</th><th>第一颗<br>直接读取</th><th>第二颗<br>直接读取</th><th>第二颗<br>套用校准</th></tr>
-<tr><td>普通灰度</td><td>1.059</td><td>0.740</td><td>0.879</td></tr>
-<tr><td>窄范围灰度</td><td>0.772</td><td>0.809</td><td>0.953</td></tr>
-<tr><td>RGB</td><td>1.785</td><td>0.760</td><td>1.561</td></tr></table>
-<figcaption>表中是平均绝对深度误差，单位 mm，越小越好。第一颗每种编码两次取均值，第二颗各一次。共九张有效回图，另有四张因提交脚本误用旧提示而排除。标尺范围参考了两颗牙的深度极值，只有转换参数在第一颗上拟合，第二颗并非完全盲测。这次校准没有写回牙冠。</figcaption></figure>
-<p>三种编码换牙后，套用校准全都变差。RGB 还有个怪现象。图边的标尺读得相当准，第一颗牙内部两次的深浅排序却都跟真值负相关，换一颗牙又变成正相关。</p>
-<p>最简单的对照也值得保留。普通灰度下，两颗牙的轮廓重合度分别为 99.91% 和 99.96%。把每个像素的深度都猜成零，第一颗的误差只有 0.746 mm，赢了模型。第二颗却有 1.570 mm，输给模型。零平面的位置受坐标原点影响，这个对照有局限，但它提醒我们，轮廓分数几乎一样，里面的几何信息可以差很多。</p>
-<h2 id="general">03　先把任务缩到一个点</h2>
-<p>做到这里，我们对通用图像模型有了另一种好奇。画错一颗牙冠，可能是没认出结构，可能是转视角时挪了位置，也可能是最后把高度写成灰度时出了错。把这些要求一层层拿掉，只请它在原图上点一下，会怎样？</p>
-<p>我们换到 DENTEX 的公开全景片，让它用不同颜色标出阻生牙、龋齿、深龋和根尖周病变。一颗牙一个点，颜色正确、点的中心落在同类别参考牙框里才能得分，每个目标最多匹配一次。</p>
-<h3>一张片子贡献了六次命中里的五次</h3>
-<p>第一批四张片子，一张没有返回图片。其余三张分别命中 5、1、0 颗牙。最好的一张，四颗阻生牙加一颗根尖周病变牙全中。再仔细看，后者的点在牙框里，却落在牙体标注多边形外。连“点中了”这件事，都得先说清楚边界画在哪里。</p>
-<figure class="photos"><div class="shots" style="--n:1"><a href="images/hits.png" aria-label="放大查看四个红点与一个青点落在同类参考牙框内"><img loading="lazy" width="1450" height="649" src="images/hits.png" alt="四个红点与一个青点落在同类参考牙框内">P02 · 命中 5 / 5 ↗</a><a href="images/misses.png" aria-label="放大查看四个彩点均未匹配同类别牙框"><img loading="lazy" width="1450" height="759" src="images/misses.png" alt="四个彩点均未匹配同类别牙框">P04 · 命中 0 / 5 ↗</a></div><figcaption>两张都是本地复核图。方框来自 DENTEX 参考标注，圆点是从模型回图提取后映射到原片的位置。上图红点对应阻生牙，青点对应根尖周病变。下图即使点落在框内，类别颜色不一致也不计命中。</figcaption></figure>
-<table><tr><th>第一批四张，含无图请求</th><th>命中 / 目标</th><th>未匹配点</th></tr>
+<p>研究目的　评估 Nano Banana 在口扫图像分区、多视角牙冠生成及全景片定位中的表现，检验二维轮廓一致性与三维几何误差的关系。</p>
+</header>
+<section class="methods">
+<p><b>研究材料</b>　CrownFusion 上颌右侧第一磨牙（FDI 16）开发与流程迁移各 1 例。DENTEX 验证集全景片 8 张，分两批评估。</p>
+<p><b>生成与重建</b>　以预备体、邻牙和对颌为条件生成外观图及深度图。经四点配准与反投影重建外冠面，分别评价原始输出和几何调整结果。</p>
+<p><b>评价指标</b>　计算轮廓交并比（IoU）、平均绝对深度误差（MAE）及空间冲突率。全景片按同类彩点与参考牙框一对一匹配，未出图时保留全部目标。</p>
+</section>
+<section class="grid">
+<article id="mask"><h2><span>01</span>预备体分区与咬合面生成</h2>
+<figure><div class="four">
+<a href="images/input.png"><img src="images/input.png" alt="A　原始灰模"></a>
+<a href="images/red.jpg"><img src="images/red.jpg" alt="B　单色标记"></a>
+<a href="images/zones.jpg"><img src="images/zones.jpg" alt="C　红绿分区"></a>
+<a href="images/blue.png"><img src="images/blue.png" alt="D　候选冠"></a>
+</div><figcaption><b>图 1</b>　依次为口扫灰模、单色标记、双色分区和候选冠。洋红点用于配准。</figcaption></figure>
+<p>红、绿区域的表面法线倾角中位数分别为 71.5° 和 67.5°。缺少独立肩台标注，尚无法估计分割准确率。首轮蓝色候选冠覆盖预备体投影的 <b>99.96%</b>，仅反映二维覆盖。</p></article>
+<article id="crown"><h2><span>02</span>外观与深度的跨视角一致性</h2>
+<figure>
+<a href="images/views.png"><img src="images/views.png" alt="开发病例七视角外观与深度图"></a>
+<figcaption><b>图 2</b>　开发病例的咬合面及六个侧面。上排为外观，下排为候选深度。腭侧首次生成失败，图中采用重试结果。</figcaption></figure>
+<p>前期双视角试验中，咬合面与颊面的外观及深度轮廓 IoU 分别为 <b>99.945% 和 99.877%</b>。采用统一尺度和平移校正后，两个方向的重投影仍存在几何偏差。</p></article>
+</section>
+<section class="grid">
+<article><h2><span>03</span>七视角重建与深度校正</h2>
+<figure>
+<a href="images/projection.png"><img src="images/projection.png" alt="不同颜色表示七个视角的直接反投影结果"></a>
+<figcaption><b>图 3</b>　开发病例。每种颜色对应一个视角的独立曲面。牙尖及侧壁存在错层，图中未进行曲面融合。</figcaption></figure>
+<table><tr><th>六个侧面的评价指标</th><th>校正前</th><th>校正后</th></tr>
+<tr><td>已知区 MAE 中位数（mm）</td><td>0.566</td><td><b>0.109</b></td></tr>
+<tr><td>待补区空间冲突像素占比</td><td>48.56%</td><td><strong>60.32%</strong></td></tr></table>
+<p>在重叠区拟合的深度校正降低了已知区误差，但待补区冲突率增加 <b>11.76 个百分点</b>。已知区以重投影冠面为参照，缺少独立深度真值。</p></article>
+<article><h2><span>04</span>外冠面重建与静态接触评价</h2>
+<figure>
+<a href="images/second.jpg"><img src="images/second.jpg" alt="迁移病例的七视角生成结果"></a>
+<a href="images/contact.png"><img src="images/contact.png" alt="左侧直接反投影，右侧几何调整后，红色为重叠区域"></a>
+<figcaption><b>图 4</b>　迁移病例。上图为七视角输出。下图左侧为直接反投影，右侧为本地调整后的外冠面。青绿为外冠，蓝色为对颌牙，红色提示重叠，橙色提示近接触。</figcaption></figure>
+<p>直接回投时，<b>7 个视角中有 5 个</b>检出与对颌相交。经宽度调整、深度压缩、侧壁插值与局部凸度修正后，近中、远中和对颌均出现 0–50 μm 的局部间隙，静态网格检查未检出相交。</p></article>
+</section>
+<section id="general"><h2><span>05</span>全景片异常牙定位与同片配对评价</h2>
+<div class="grid"><article>
+<figure><div class="pair">
+<a href="images/hits.png"><img src="images/hits.png" alt="P02 参考框匹配 5/5"></a>
+<a href="images/misses.png"><img src="images/misses.png" alt="P04 参考框匹配 0/5"></a>
+</div><figcaption><b>图 5</b>　首批四类联合标注。圆点为模型预测位置，方框为参考标注。左图命中 5/5，右图命中 0/5。</figcaption></figure>
+<table><tr><th>首批 4 张全景片</th><th>命中 / 目标</th><th>未匹配点</th></tr>
 <tr><td>阻生牙</td><td>4 / 8</td><td>2</td></tr>
-<tr><td>龋齿</td><td>0 / 9</td><td>0</td></tr>
-<tr><td>深龋</td><td>1 / 3</td><td>2</td></tr>
-<tr><td>根尖周病变</td><td>1 / 3</td><td>3</td></tr>
-<tr><th>合计</th><th>6 / 23</th><th>7</th></tr></table>
-<p>按牙框计，微平均 F1 为 0.333，换成牙体多边形降到 0.278。把龋齿和深龋合并也只中 1/12。我们没法从最终的几个点判断，究竟是没发现异常、颜色没画对，还是重绘时位置发生了偏移。</p>
-<p>随后挑了其中两张，只请它找阻生第三磨牙。两次都出图，共命中 2/4。这两张是看过结果才选的。为了比较两种问法，我们另外找了四张，逐张配对。</p>
-<h3>同样是 5/7，两种问法漏掉了不同的牙</h3>
-<figure><b>第二批，每张片子分别问两次</b>
-<table><tr><th>参考标注</th><th>只找阻生第三磨牙</th><th>同时找四类</th></tr>
-<tr><td>无阻生标注</td><td>没有红点</td><td>未出图</td></tr>
-<tr><td>下颌两颗</td><td>2 / 2</td><td>未出图</td></tr>
-<tr><td>下颌一颗</td><td>1 / 1</td><td>1 / 1</td></tr>
-<tr><td>上下颌各两颗</td><td>2 / 4</td><td>4 / 4</td></tr>
-<tr><th>出图次数</th><th>4 / 4</th><th>2 / 4</th></tr>
-<tr><th>阻生目标命中</th><th>5 / 7</th><th>5 / 7</th></tr></table>
-<figcaption>两组均无多报红点，微平均 F1 均为 0.833。共同命中三颗，各自独有两颗。无图时保留全部目标，不能把没有返回图当作正确阴性。</figcaption></figure>
-<p>只看两边都返回图片的片子，联合任务是 5/5，单项是 3/5。这个差距完全来自最后一张片子的两颗上颌牙。把没有出图的两次放回去，差距又消失了。联合任务合并深浅龋后也只命中 2/18。</p>
-<figure class="photos"><div class="shots" style="--n:1"><a href="images/single.jpg" aria-label="放大查看单任务回图只在下颌两侧标出红点"><img loading="lazy" width="2812" height="1472" src="images/single.jpg" alt="单任务回图只在下颌两侧标出红点">P16 · 单项提示，命中 2 / 4 ↗</a><a href="images/multi.jpg" aria-label="放大查看联合任务回图在上下颌两侧各标出两个红点"><img loading="lazy" width="2812" height="1472" src="images/multi.jpg" alt="联合任务回图在上下颌两侧各标出两个红点">P16 · 联合提示，命中 4 / 4 ↗</a></div><figcaption>同片两次模型回图，未叠加参考框。看左右两侧上颌后牙，联合提示多标出了两个红点。这里只统计阻生第三磨牙，联合任务的另外两次未出图仍计入总结果。</figcaption></figure>
-<p>两轮一共用了八张片子，提交十四次，返回十一张图。第二批按目标数有意选片，两套提示的定义和格式也有差异，没有独立重复。现在还选不出更好的问法。至于阻生牙的角度和深度分型，现有标注没有相应答案，得先补独立标注。</p>
-<h2>下一次，我会先问它保住了什么</h2>
-<p>回头看，最初那张分割图里其实藏着两件事。模型要知道哪一块该涂，也要让涂过的地方留在原来的位置。换成牙冠设计，又多了一件事。那些原本不存在的表面，得在所有视角里占据同一块空间。</p>
-<p>下一轮我们计划用同一批十个预备体，依次做可见区分割、局部补全、从灰模推断深度、照着已知深度图复写。每种条件独立做三轮。<b>这组实验还没开始。</b> 最想看的，反而是最后一项。</p>
-<p>如果把正确的深度图直接交给模型，连原样抄一遍都会改变牙尖高度，那么下一次看到一颗漂亮的磨牙，我们就知道该先检查哪里了。</p>
-<footer id="sources"><b>实验说明与数据来源</b>
-<p>这是探索性研究记录。牙冠设计和流程迁移各一例，均为 FDI 16。天然磨牙深度复测、预备体编码验证与全景片定位另行计算。多视角、重复出图不增加独立病例数。实验使用 Gemini 网页图像生成，部分会话可见 Nano Banana 3，无法核实各次后台版本完全相同。</p>
-<p>主要深度实验采用 20 mm 正交视场、1024 × 1024 评价网格、四角标记配准。多次收到 2048 × 2048 JPEG，按约定灰度探索性解码。文中轮廓重合度指交并比。全景片用自定义彩点与参考牙框匹配，无法与官方检测 AP 直接比较，也不能据此判断临床诊断准确率。</p>
-<p>牙冠数据来自 Ye 等的 <a href="https://crownfusion.github.io/">CrownFusion</a> 与 <a href="https://doi.org/10.11583/DTU.35039497">DTU FDI 16 数据集</a>。局部反投影参考 <a href="https://github.com/JiaminWoo/DentalGEN/blob/7b849e1/preprocess/rgbd_warp.py">DentalGEN 代码</a>。全景片来自 Sezgin Er 的 <a href="https://doi.org/10.5281/zenodo.7812323">DENTEX 2023</a> 和<a href="https://huggingface.co/datasets/ibrahimhamamci/DENTEX/blob/7b27ccc8e342dcb774f69adc6ca5e6c09fefce93/DENTEX/validation_triple.json">作者验证标注</a>。本文所列实验图、模型回图及汇总图表按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 分享。口扫图来自公开数据的渲染、模型标记及本地重建。全景片来自 DENTEX 验证集，分别展示模型标点与本地评分叠加。未发布私人病例或三维网格。仅供研究交流。</p>
-<a href="#top">回到开头 ↑</a></footer></main></body></html>
+<tr><td>龋齿及深龋（分级计分）</td><td>1 / 12</td><td>2</td></tr>
+<tr><td>根尖周病变</td><td>1 / 3</td><td>3</td></tr></table>
+<p>首次出图 3/4。计入未出图请求后共命中 6/23，微平均 F1 为 <b>0.333</b>。其中 5 次命中来自同一张片。</p></article>
+<article><figure><div class="pair">
+<a href="images/single.jpg"><img src="images/single.jpg" alt="P16 单项提示命中两颗下颌阻生牙"></a>
+<a href="images/multi.jpg"><img src="images/multi.jpg" alt="P16 联合提示命中四颗阻生牙"></a>
+</div><figcaption><b>图 6</b>　同片配对。单项提示（左）标出两颗下颌阻生牙，联合提示（右）额外标出两颗上颌阻生牙。</figcaption></figure>
+<table><tr><th>另取 4 张全景片</th><th>单项提示</th><th>联合提示</th></tr>
+<tr><td>出图次数 / 提交次数</td><td>4 / 4</td><td>2 / 4</td></tr>
+<tr><td>阻生牙命中 / 目标</td><td>5 / 7</td><td>5 / 7</td></tr>
+<tr><td>阻生牙微平均 F1</td><td>0.833</td><td>0.833</td></tr></table>
+<p>两组共同命中 3 颗，另各命中 2 颗。单项提示漏标两颗上颌牙，联合提示因未出图漏检两颗下颌牙。</p></article></div></section>
+<aside><p><b>主要结论</b>　高二维轮廓重合度不足以推断三维几何一致性。迁移病例的静态近接触依赖本地几何调整，尚未获得可加工的完整全冠。全景片定位结果受任务类别和出图失败影响，现有样本不足以判断两种提示的优劣。</p>
+<p><b>研究局限</b>　牙冠实验限于同一牙位，视角和重复生成不构成独立病例。未验证边缘适配、内表面、材料厚度及动态咬合。全景片采用自定义点位评分，无法直接换算为临床诊断准确率。</p></aside>
+<footer id="sources">数据来源　Ye 等，<a href="https://crownfusion.github.io/">CrownFusion</a> · <a href="https://doi.org/10.11583/DTU.35039497">DTU FDI 16</a>　 /　Sezgin Er，<a href="https://doi.org/10.5281/zenodo.7812323">DENTEX 2023</a> · <a href="https://huggingface.co/datasets/ibrahimhamamci/DENTEX/blob/7b27ccc8e342dcb774f69adc6ca5e6c09fefce93/DENTEX/validation_triple.json">验证标注</a>　 /　图表与衍生图像按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 共享</footer>
+<details><summary>补充材料　实验设计、分阶段结果与评价边界</summary>
+<h3>一、口扫分区及轮廓重建</h3>
+<p>开发病例采用去龈裁切网格。咬合面结合常规颊腭侧、原九视角、咬合面结合 10° 颊腭侧的网格边界可见率分别约为 49%、82%、96%。该结果衡量相机遮挡。网格开口与解剖终止线需分别处理。</p>
+<p>技师冠仅用于本地方法验证与评价。以技师冠九张真实剪影进行体素雕刻，重建包络至参考冠及反向的平均采样距离分别为 1.243 和 0.246 mm。该对照反映剪影法本身的局限。首轮生成八张图时，部分深度与法线区域跟随预备体。改用双视角四图后，颊侧下缘与候选线的平均偏差为 0.67 像素，三维边缘适配仍待验证。</p>
+<h3>二、多视角生成与外冠面重建</h3>
+<p>正交视场 20 mm，评价网格 1024 × 1024。网页多次返回 2048 × 2048 JPEG，按预设灰度编码探索性解码。局部反投影参考 <a href="https://github.com/JiaminWoo/DentalGEN/blob/7b849e1/preprocess/rgbd_warp.py">DentalGEN 代码</a>。已知模型的投影往返误差约为 10⁻¹³ 像素，解析测试的最大量化误差约为 0.032 mm。</p>
+<p>在 40° 转视角试验中，两组各重复三次，目标视角重投影较好保留已有形态。随后三组各重复三次，加入预备体深度后三轮后方冲突均减少。另三种咬合面条件各试一次，预备体覆盖率均约 99.8%，但相对技师冠近中内收 1.33、1.50、1.39 mm。</p>
+<p>沿候选全周线裁切并另行外扩 20 μm，保留原线。下表以同一开发病例、相同空间过滤规则比较七视角组合。各视角独立连面，可能存在重复表面。多项输入同时变化，无法分离单项效应。</p>
+<table><tr><th>视角组合</th><th>参考冠可见区覆盖率</th><th>深度 MAE（mm）</th></tr>
+<tr><td>六侧独立生成</td><td>87.57%</td><td>0.538</td></tr>
+<tr><td>两侧加入校准与历史视图</td><td>80.28%</td><td>0.768</td></tr>
+<tr><td>筛选起始咬合面后重做六侧</td><td>93.61%</td><td>0.515</td></tr></table>
+<p>三组共同像素 MAE 分别为 0.518、0.765、0.482 mm。无内部点、中央一点和三点条件各重复三次，近颊上缘偏差依次为 3.08、1.20、0.17 像素，远腭为 1.52、1.37、1.56 像素。另一次位置修正降低了两视角的留列误差，但与技师冠的双向表面距离由 0.354 增至 0.484 mm。</p>
+<p>流程迁移筛查 27 例，3 例通过闭合及外扩检查。入选病例 360 个方向中仍有 346 个转折较弱。咬合面向近、远中分别扩展约 17.1%、14.1%，六个侧面中仅两个通过误差筛选并参与局部修正。后续局部校正使重叠区留列和留行误差分别降低约 9% 和 16%，未写回接触模型。</p>
+<h3>三、独立深度验证</h3>
+<p>另取十颗 FDI 17 天然磨牙进行单视角复测。局部高差均被放大，固定校正后逐牙平均 MAE 由 1.119 降至 0.548 mm，九颗改善，一颗变差。</p>
+<p>预备体深度编码初筛中，红蓝渐变标尺的直接误差最低。复测在第一颗预备体上每种编码重复两次，固定转换参数后在第二颗各测一次。标尺范围参考两例极值，共九张有效输出，另四张因误用旧提示排除。</p>
+<table><tr><th>编码</th><th>第一例直接</th><th>第二例直接</th><th>第二例校准后</th></tr>
+<tr><td>普通灰度</td><td>1.059</td><td>0.740</td><td>0.879</td></tr>
+<tr><td>窄灰度</td><td>0.772</td><td>0.809</td><td>0.953</td></tr>
+<tr><td>RGB</td><td>1.785</td><td>0.760</td><td>1.561</td></tr></table>
+<p>单位为 mm。三种编码固定校准后在第二例的 MAE 均升高。普通灰度两例轮廓 IoU 分别为 99.91%、99.96%，零平面对照 MAE 为 0.746、1.570 mm。RGB 深浅秩相关在第一例两次为负，在第二例为正。校准参数未用于牙冠设计。</p>
+<h3>四、全景片试测与后续设计</h3>
+<p>首批联合标注 4 次，追加单项观察 2 次，第二批配对提交 8 次。共 14 次请求，返回 11 张图。首批普通龋齿命中 0/9、深龋 1/3，改用牙体多边形匹配后四类微平均 F1 降至 0.278。追加单项观察命中 2/4 颗阻生牙。</p>
+<p>第二批两种提示均出图的两张片中，单项命中 3/5，联合命中 5/5。联合任务合并深浅龋后命中 2/18。该批按目标数量选片，提示定义存在差异，无独立重复。点位匹配不等同于官方检测 AP 或病灶轮廓评价。阻生牙分型缺乏独立标注。</p>
+<p>各阶段均采用 Gemini 网页图像生成，部分会话显示 Nano Banana 3，无法核实固定后端版本。下一阶段拟在 10 个预备体上比较可见区分割、局部补全、灰模深度推断与已知深度复写，每条件独立重复三次。该方案尚未执行。</p>
+</details></main></body></html>
