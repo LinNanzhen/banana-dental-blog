@@ -33,19 +33,68 @@ section,details,footer{margin:2.4em 0 0;border-top:1px solid var(--rule);padding
 .controls{margin-top:15px}.controls button{padding:6px 14px}
 input[type=range]{display:block;width:100%;accent-color:var(--wine);margin:12px 0 0;cursor:pointer}
 .pair,.four{display:grid;gap:12px;grid-template-columns:1fr 1fr}.four{grid-template-columns:repeat(4,1fr)}
-figure a{display:block}figure a+a:not(.pair a,.four a){margin-top:10px}
+figure > a,.four a,.pair a{display:block}figure > a+a{margin-top:10px}
 #geometry figure:first-of-type{max-width:735px;margin:1.2em auto}
 table{width:100%;border-collapse:collapse;line-height:1.5;font-size:.91em;margin:1.3em 0}
 td,th{padding:.62em .8em;text-align:right;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}th{background:#f0e9de}
 summary{cursor:pointer;font-weight:650}details{font-size:.93em}footer{padding-bottom:3em}
 @media(max-width:690px){h1 span{display:block!important}body{font-size:16px}header{padding-top:30px}h1{font-size:clamp(23px,6.7vw,36px)}.sub{font-size:1em;text-wrap:balance}nav{display:grid;grid-template-columns:auto auto}nav,.controls{gap:7px}nav a,.controls button{font-size:13px;padding:6px 11px}.four{grid-template-columns:1fr 1fr}.pair,.four{gap:7px}h2{font-size:1.5em}section,footer,details{padding-top:1.5em;margin-top:1.7em}table{font-size:.83em}td,th{padding:.5em .3em}small{font-size:12px;letter-spacing:.06em}.legend{font-size:13px}img{border-radius:6px}.hero{max-width:315px}}
 @media print{video,nav,button,input,.controls{display:none}}
+.stage{display:grid;grid-template-columns:1.7fr 1fr;align-items:center;border-radius:16px;background:#141925;color:#fff;overflow:hidden}
+.stage video{aspect-ratio:1;border-radius:0}
+.stage aside{padding:1.25em;font-size:.9em}
+.stage small{color:#94dad5;letter-spacing:.05em}
+.stage h3{color:white;margin:.35em 0;font-size:1.45em}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:.48em;color:#e2e5eb;font-size:.92em;margin:1.4em 0}
+.key span:before{content:"";background:var(--c);display:inline-block;width:.66em;height:.66em;border-radius:50%;margin-right:.55em}
+.stage .controls{justify-content:flex-start}
+.stage button{background:transparent;color:#fff;border-color:#737e92;font-size:14px}
+.stage button:hover,.stage button[aria-pressed=true]{background:#39485a;box-shadow:none;border-color:#9fe2de}
+.stage input{accent-color:#7cd5d1}
+.mini{font-size:.85em;color:var(--muted);margin:.6em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1.1em}
+.duo figure{margin:.7em 0}
+.wipe,.focus{position:relative;isolation:isolate;overflow:hidden;border-radius:13px}
+.wipe img,.focus img{border-radius:0}
+.wipe img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+.wipe input{position:absolute;inset:0;height:100%;width:100%;margin:0;opacity:0;cursor:ew-resize;direction:ltr}
+.wipe:focus-within{outline:3px solid var(--wine)}
+.wipe i{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:#fff;transform:translateX(-1px);box-shadow:0 0 6px #0008;pointer-events:none}
+.wipe i:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:20px/32px system-ui;text-align:center;width:32px;border-radius:50%;background:#fff;color:#282033;box-shadow:0 1px 8px #0004}
+.wipe em{position:absolute;top:9px;left:10px;color:white;font:600 14px system-ui;padding:.25em .6em;background:#0e192ae0;border-radius:6px;pointer-events:none}
+.wipe em+em{left:auto;right:10px}
+#depth .wipe{max-width:740px;margin:auto}
+#depth .controls a{font-size:15px}
+.depthkey{display:flex;align-items:center;justify-content:center;gap:9px;font-size:.8em;color:var(--muted);margin-top:10px}
+.depthkey i{background:linear-gradient(90deg,#2781ff,#fff,#ff4139);width:25%;height:10px;border:1px solid var(--rule)}
+.focus img{transition:transform .95s cubic-bezier(.22,.75,.2,1)}
+.focus .target{position:absolute;border:2px solid white;box-shadow:0 0 0 1px #231c1a;width:8%;aspect-ratio:1;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.focus.active .target{opacity:1;transition:opacity .25s .85s}
+#spot output{display:block;text-align:center;font-size:.92em;margin-top:.55em}
+.tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3em;padding:1em 0}
+.tracks div{display:grid;gap:.35em;line-height:1.4}
+.tracks strong{font-size:1.65em;font-family:Georgia,serif}
+.tracks span{font-size:.85em;color:var(--muted)}
+.tracks i{background:#e8dcd3;height:6px;position:relative}
+.tracks i:after{content:"";display:block;width:var(--value);height:100%;background:var(--wine)}
+@media(prefers-reduced-motion:no-preference){
+ header h1,header .sub,header nav,.hero{animation:enter .8s cubic-bezier(.2,.68,.2,1) backwards}
+ header .sub{animation-delay:.09s}header nav{animation-delay:.17s}.hero{animation-delay:.24s}
+ .entered .four a,.entered .pair a,.entered .tracks i:after{animation:reveal .85s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:var(--delay,0s)}
+ .entered .four a:nth-child(2),.entered .pair a:nth-child(2),.entered .tracks div:nth-child(2){--delay:.13s}
+ .entered .four a:nth-child(3),.entered .tracks div:nth-child(3){--delay:.26s}
+ .entered .four a:nth-child(4){--delay:.39s}
+ @keyframes enter{from{opacity:0;transform:translateY(16px)}}
+ @keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+@media(prefers-reduced-motion:reduce){.focus img{transition:none}.focus.active .target{transition:none}}
+@media(max-width:690px){.stage,.duo{grid-template-columns:1fr}.duo{gap:0}.stage aside{padding:.8em 1.2em 1.35em}.key{grid-template-columns:repeat(4,1fr);margin:.6em 0}.stage h3{font-size:1.2em}.tracks{gap:.6em}.tracks strong{font-size:1.25em}.wipe em{font-size:12px;top:4px}.depthkey{font-size:.73em}.stage .controls{justify-content:center}.stage button{font-size:12px}}
 </style></head><body>
 <header><div>
 <small>口腔视觉研究　 ·　 2026 年 12 月 16 日</small>
 <h1>尝试使用banana研究<span style="display:inline-block">牙科通用任务及牙冠生成</span></h1>
 <p class="sub">预备体分区、多视角外冠面重建与全景片异常牙定位</p>
-<nav><a href="#rotation">三维对照</a><a href="#abstract">摘要</a><a href="#general">全景片评价</a><a href="poster.pdf">学术海报 PDF ↗</a></nav>
+<nav><a href="#rotation">三维对照</a><a href="#layers">分层重建</a><a href="#depth">深度校准</a><a href="#general">全景片评价</a><a href="poster.pdf">学术海报 PDF ↗</a></nav>
 <figure><div class="hero spin">
 <video loop muted playsinline preload="metadata" poster="media/context.jpg" src="media/context.mp4" aria-label="几何调整后的上颌右侧第一磨牙外冠及邻牙旋转展示"></video>
 <button class="play">播放</button></div>
@@ -54,6 +103,16 @@ summary{cursor:pointer;font-weight:650}details{font-size:.93em}footer{padding-bo
 <main>
 <section id="rotation"><h2>从七张深度图到连续外冠面</h2>
 <p>我们将同一病例的七张候选深度图投回口扫坐标系。直接叠加后，各视角重建的牙尖高度与侧壁位置存在差异。以预备体、邻牙及对颌限定可用空间后，我们调整咬合面的尺寸与高度，并对侧壁进行插值和局部修正。</p>
+<figure id="layers" class="spin">
+<div class="stage">
+<video loop muted playsinline preload="metadata" poster="media/layers.jpg" src="media/layers.mp4" aria-label="七个候选冠面从分层展示到原坐标叠加的三维动画"></video>
+<aside><small>FDI 16　 /　流程迁移病例</small>
+<h3>七视角曲面分解</h3>
+<div class="key"><span style="--c:#5dc6c3">咬合</span><span style="--c:#ee9d57">颊侧</span><span style="--c:#e66a7b">近颊</span><span style="--c:#7f9efa">近腭</span><span style="--c:#b17acd">腭侧</span><span style="--c:#7ec180">远腭</span><span style="--c:#edc969">远颊</span></div>
+<input type="range" min="0" max="287" value="0" aria-label="浏览七视角分解与叠加动画">
+<div class="controls"><button class="play">播放</button><button data-frame="0">分层</button><button data-frame="150">原位叠加</button></div>
+</aside></div>
+<figcaption><b>动态示意 · 视角间的空间偏差。</b>各色曲面由同一病例七张深度图分别反投影得到。分层时仅为辨认各面而平移，原位叠加时恢复实际坐标。旋转可见牙尖和侧壁的错层，未执行曲面融合。</figcaption></figure>
 <figure class="spin compare">
 <div class="legend"><span>七视角直接反投影</span><b>几何约束后的外冠面</b></div>
 <video muted loop playsinline preload="metadata" poster="media/compare.jpg" src="media/compare.mp4" aria-label="同一病例直接反投影与几何调整后外冠面的同步旋转对照"></video>
@@ -76,14 +135,17 @@ summary{cursor:pointer;font-weight:650}details{font-size:.93em}footer{padding-bo
 <a href="images/red.jpg"><img src="images/red.jpg" alt="B　单色标记"></a>
 <a href="images/zones.jpg"><img src="images/zones.jpg" alt="C　红绿分区"></a>
 <a href="images/blue.png"><img src="images/blue.png" alt="D　候选冠"></a>
-</div><figcaption><b>图 1</b>　依次为口扫灰模、单色标记、双色分区和候选冠。洋红点用于配准。</figcaption></figure>
-<p>红、绿区域的表面法线倾角中位数分别为 71.5° 和 67.5°。缺少独立肩台标注，尚无法估计分割准确率。首轮蓝色候选冠覆盖预备体投影的 <b>99.96%</b>，仅反映二维覆盖。</p></section>
+</div><figcaption><b>图 1A</b>　依次为口扫灰模、单色标记、双色分区和候选冠。洋红点用于配准。</figcaption></figure>
+<p>红、绿区域的表面法线倾角中位数分别为 71.5° 和 67.5°。缺少独立肩台标注，尚无法估计分割准确率。首轮蓝色候选冠覆盖预备体投影的 <b>99.96%</b>，仅反映二维覆盖。</p>
+<div class="duo"><figure><a href="images/margin.png"><img src="images/margin.png" alt="预备体候选全周线及局部转折"></a><figcaption><b>图 1B　候选终止线。</b>青色曲线由预备体表面几何估计，未获得独立解剖标注。</figcaption></figure>
+<figure><a href="images/size.png"><img src="images/size.png" alt="历史设计及三种条件下的咬合面投影轮廓"></a><figcaption><b>图 1C　咬合面尺寸。</b>橙色为技师参考冠超出生成冠的区域。三种新条件下，近中端分别内收 1.33、1.50、1.39 mm。</figcaption></figure></div></section>
 <section id="crown"><h2>外观与深度的跨视角一致性</h2>
 <p>每个视角分别生成一张外观图和一张深度图。我们先计算两张图的轮廓交并比（IoU），再根据相机参数重建可见表面，将其投影到其他视角检查空间一致性。</p>
 <figure>
 <a href="images/views.png"><img src="images/views.png" alt="开发病例七视角外观与深度图"></a>
-<figcaption><b>图 2</b>　开发病例的咬合面及六个侧面。上排为外观，下排为候选深度。腭侧首次生成失败，图中采用重试结果。</figcaption></figure>
-<p>前期双视角试验中，咬合面与颊面的外观及深度轮廓 IoU 分别为 <b>99.945% 和 99.877%</b>。采用统一尺度和平移校正后，两个方向的重投影仍存在几何偏差。</p></section>
+<figcaption><b>图 2A</b>　开发病例的咬合面及六个侧面。上排为外观，下排为候选深度。腭侧首次生成失败，图中采用重试结果。</figcaption></figure>
+<p>前期双视角试验中，咬合面与颊面的外观及深度轮廓 IoU 分别为 <b>99.945% 和 99.877%</b>。采用统一尺度和平移校正后，两个方向的重投影仍存在几何偏差。</p>
+<div class="duo"><figure><a href="images/reprojection.png"><img src="images/reprojection.png" alt="双视角留出位置轮廓偏差"></a><figcaption><b>图 2B　双向重投影。</b>灰色为目标视角轮廓。橙线表示从另一视角直接回投的边界，青线表示统一校正后的边界。</figcaption></figure><figure><a href="images/coverage.png"><img src="images/coverage.png" alt="六个侧面已知冠面的重投影覆盖"></a><figcaption><b>图 2C　已知冠面覆盖。</b>七视角试验中，颊侧和近颊侧的覆盖率分别为 74.34% 和 73.59%。橙色为未覆盖区域。</figcaption></figure></div></section>
 <section id="geometry"><h2>七视角重建与深度校正</h2>
 <p>我们将侧面分为能与咬合面重投影相互核对的已知区，以及仅在侧面可见的待补区。前者以留出列的平均绝对深度误差（MAE）评价，后者统计越界或位于预备体后方的像素比例。</p>
 <figure>
@@ -98,20 +160,43 @@ summary{cursor:pointer;font-weight:650}details{font-size:.93em}footer{padding-bo
 <figure>
 <a href="images/second.jpg"><img src="images/second.jpg" alt="迁移病例的七视角生成结果"></a>
 <a href="images/contact.png"><img src="images/contact.png" alt="左侧直接反投影，右侧几何调整后，红色为重叠区域"></a>
-<figcaption><b>图 4</b>　迁移病例。上图为七视角输出。下图左侧为直接反投影，右侧为本地调整后的外冠面。青绿为外冠，蓝色为对颌牙，红色提示重叠，橙色提示近接触。</figcaption></figure>
-<p>直接回投时，<b>7 个视角中有 5 个</b>检出与对颌相交。经宽度调整、深度压缩、侧壁插值与局部凸度修正后，近中、远中和对颌均出现 0–50 μm 的局部间隙，静态网格检查未检出相交。</p></section>
+<figcaption><b>图 4A</b>　迁移病例。上图为七视角输出。下图左侧为直接反投影，右侧为本地调整后的外冠面。青绿为外冠，蓝色为对颌牙，红色提示重叠，橙色提示近接触。</figcaption></figure>
+<p>直接回投时，<b>7 个视角中有 5 个</b>检出与对颌相交。经宽度调整、深度压缩、侧壁插值与局部凸度修正后，近中、远中和对颌均出现 0–50 μm 的局部间隙，静态网格检查未检出相交。</p>
+<h3 id="depth">六个侧面的深度误差分布</h3>
+<p>在同一调整后咬合面参考下，我们将每个侧面的重叠区域分列，交替拟合与验证。六个侧面等权计算的留列 MAE 从线性校正的 0.322 mm 降至局部校正的 0.293 mm。腭侧由 0.417 mm 升至 0.487 mm。</p>
+<figure>
+<div class="wipe" style="--cut:50%">
+<img src="images/linear.png" alt="线性校正后的六面误差图">
+<img src="images/local.png" alt="局部校正后的六面误差图">
+<i></i><em>线性校正</em><em>局部校正</em>
+<input type="range" min="0" max="100" value="50" aria-label="拖动分界线比较线性与局部校正">
+</div>
+<div class="depthkey">远离相机<i></i>靠近相机　±0.60 mm</div>
+<div class="controls"><a href="images/direct.png">直接解码</a> · <a href="images/linear.png">线性校正</a> · <a href="images/local.png">局部校正</a></div>
+<figcaption><b>图 4B　留列深度差。</b>拖动分界线比较同一位置。上排为颊、近颊、近腭，下排为腭、远腭、远颊。白色接近零，灰色未评分。红色表示相对参考面更接近相机，不能据此判断咬合穿入。局部校正仅用于对照。</figcaption></figure></section>
 <section id="general"><h2>全景片上的异常牙定位</h2>
 <p>为区分目标定位与三维重建误差，我们在另一种口腔影像上评估二维定位。模型按异常类别在全景片上标记彩点。仅当点的中心位于同类参考牙框内时记为命中，每个目标至多计一次。未返回图像时，所有参考目标均计为漏检。</p>
 <h3>四类异常牙的联合定位</h3>
 <figure><div class="pair">
 <a href="images/hits.png"><img src="images/hits.png" alt="P02 参考框匹配 5/5"></a>
 <a href="images/misses.png"><img src="images/misses.png" alt="P04 参考框匹配 0/5"></a>
-</div><figcaption><b>图 5</b>　首批四类联合标注。圆点为模型预测位置，方框为参考标注。左图命中 5/5，右图命中 0/5。</figcaption></figure>
+</div><figcaption><b>图 5A</b>　首批四类联合标注。圆点为模型预测位置，方框为参考标注。左图命中 5/5，右图命中 0/5。</figcaption></figure>
 <table><tr><th>首批 4 张全景片</th><th>命中 / 目标</th><th>未匹配点</th></tr>
 <tr><td>阻生牙</td><td>4 / 8</td><td>2</td></tr>
 <tr><td>龋齿及深龋（分级计分）</td><td>1 / 12</td><td>2</td></tr>
 <tr><td>根尖周病变</td><td>1 / 3</td><td>3</td></tr></table>
-<p>首次出图 3/4。计入未出图请求后共命中 6/23，微平均 F1 为 <b>0.333</b>。其中 5 次命中来自同一张片。</p></section>
+<p>首次出图 3/4。计入未出图请求后共命中 6/23，微平均 F1 为 <b>0.333</b>。其中 5 次命中来自同一张片。</p>
+<figure id="spot">
+<div class="tracks">
+<div><span>P02　命中 5 / 5</span><strong>100%</strong><i style="--value:100%"></i></div>
+<div><span>P03　命中 1 / 6</span><strong>16.7%</strong><i style="--value:16.67%"></i></div>
+<div><span>P04　命中 0 / 5</span><strong>0%</strong><i style="--value:0%"></i></div>
+</div>
+<div class="focus"><img src="images/partial.png" alt="P03 四个模型点中只有一处与同类参考牙框匹配"><span class="target"></span></div>
+<div class="controls"><button aria-pressed="true">全片</button><button data-x="1121.5" data-y="591.4">命中点</button><button data-x="1942.3" data-y="567.8">未匹配点</button></div>
+<output>4 个预测点，1 个同类牙框匹配。</output>
+<figcaption><b>图 5B　单片定位复核。</b>上方仅列出返回图片的三张全景片各自的目标召回率。P01 未出图，其 7 个目标计入总体分母。下方为 <a href="images/partial.png">P03 复核图</a>，选取两个同为深龋的预测点对照。白圈用于定位，不参与计分。</figcaption>
+</figure></section>
 <section><h2>阻生第三磨牙的同片配对试验</h2><p>另取 4 张全景片，对每张影像分别提交单项与四类联合标注请求。下表仅统计阻生第三磨牙。</p><figure><div class="pair">
 <a href="images/single.jpg"><img src="images/single.jpg" alt="P16 单项提示命中两颗下颌阻生牙"></a>
 <a href="images/multi.jpg"><img src="images/multi.jpg" alt="P16 联合提示命中四颗阻生牙"></a>
@@ -151,7 +236,7 @@ summary{cursor:pointer;font-weight:650}details{font-size:.93em}footer{padding-bo
 <p>首批联合标注 4 次，追加单项观察 2 次，第二批配对提交 8 次。共 14 次请求，返回 11 张图。首批普通龋齿命中 0/9、深龋 1/3，改用牙体多边形匹配后四类微平均 F1 降至 0.278。追加单项观察命中 2/4 颗阻生牙。</p>
 <p>第二批两种提示均出图的两张片中，单项命中 3/5，联合命中 5/5。联合任务合并深浅龋后命中 2/18。该批按目标数量选片，提示定义存在差异，无独立重复。点位匹配不等同于官方检测 AP 或病灶轮廓评价。阻生牙分型缺乏独立标注。</p>
 <p>各阶段均采用 Gemini 网页图像生成，部分会话显示 Nano Banana 3，无法核实固定后端版本。下一阶段拟在 10 个预备体上比较可见区分割、局部补全、灰模深度推断与已知深度复写，每条件独立重复三次。该方案尚未执行。</p>
-</details><footer id="sources">数据来源　Ye 等，<a href="https://crownfusion.github.io/">CrownFusion</a> · <a href="https://doi.org/10.11583/DTU.35039497">DTU FDI 16</a>　 /　Sezgin Er，<a href="https://doi.org/10.5281/zenodo.7812323">DENTEX 2023</a> · <a href="https://huggingface.co/datasets/ibrahimhamamci/DENTEX/blob/7b27ccc8e342dcb774f69adc6ca5e6c09fefce93/DENTEX/validation_triple.json">验证标注</a>　 /　图表、动画与衍生图像按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 共享<p>三维展示使用本研究的显示网格逐帧渲染，直接回投采用降采样显示，测量使用完整分辨率。研究页面布局参考 <a href="https://crownfusion.github.io/">CrownFusion</a>。<a href="poster.pdf">下载 A2 静态海报</a></p></footer></main>
+</details><footer id="sources">数据来源　Ye 等，<a href="https://crownfusion.github.io/">CrownFusion</a> · <a href="https://doi.org/10.11583/DTU.35039497">DTU FDI 16</a>　 /　Sezgin Er，<a href="https://doi.org/10.5281/zenodo.7812323">DENTEX 2023</a> · <a href="https://huggingface.co/datasets/ibrahimhamamci/DENTEX/blob/7b27ccc8e342dcb774f69adc6ca5e6c09fefce93/DENTEX/validation_triple.json">验证标注</a>　 /　图表、动画与衍生图像按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 共享<p>三维展示使用本研究的显示网格逐帧渲染，直接回投采用降采样显示，测量使用完整分辨率。动效设计参考 <a href="https://github.com/vibe-motion">Vibe Motion</a>，研究页面布局参考 <a href="https://crownfusion.github.io/">CrownFusion</a>。<a href="poster.pdf">下载 A2 静态海报</a></p></footer></main>
 <script>
 for (const box of document.querySelectorAll('.spin')) {
  const video=box.querySelector('video'), play=box.querySelector('.play'), slider=box.querySelector('input')
@@ -193,6 +278,45 @@ for (const box of document.querySelectorAll('.spin')) {
    else if(auto) start()
  },{threshold:.15}).observe(video)
  update()
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const wipe=document.querySelector('.wipe'), split=wipe.querySelector('input')
+function moveSplit(){
+ wipe.style.setProperty('--cut',split.value+'%')
+ wipe.querySelector('em').style.opacity=split.value<25?0:1
+ wipe.querySelector('em+em').style.opacity=split.value>75?0:1
+}
+let anim
+function stopWipe(){cancelAnimationFrame(anim)}
+split.oninput=()=>{stopWipe();moveSplit()}
+split.onpointerdown=stopWipe
+split.onfocus=stopWipe
+const enter=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(!isIntersecting)continue
+  enter.unobserve(target)
+  target.classList.add('entered')
+  if(target===wipe&&!reduced&&!split.matches(':focus')){
+   const t0=performance.now()
+   function sweep(t){
+    const f=Math.max(0,Math.min(1,(t-t0)/4400))
+    split.value=50+42*Math.sin(2*Math.PI*f)*Math.sin(Math.PI*f)
+    moveSplit()
+    if(f<1)anim=requestAnimationFrame(sweep)
+   }
+   anim=requestAnimationFrame(sweep)
+  }
+ }
+},{threshold:.18})
+document.querySelectorAll('figure,.wipe').forEach(f=>enter.observe(f))
+const spot=document.querySelector('#spot'), view=spot.querySelector('.focus')
+for(const btn of spot.querySelectorAll('button'))btn.onclick=()=>{
+ const {x,y}=btn.dataset
+ for(const other of spot.querySelectorAll('button'))other.setAttribute('aria-pressed',other===btn)
+ view.classList.remove('active')
+ view.querySelector('img').style.transform=x?'translate('+((.5-x/2987)*300)+'%,'+((.5-y/1316)*300)+'%) scale(3)':'none'
+ if(x){void view.offsetWidth;view.classList.add('active')}
+ spot.querySelector('output').textContent=!x?'4 个预测点，1 个同类牙框匹配。':x==='1121.5'?'预测点落入 17 牙的深龋参考框。':'该深龋预测点未匹配同类参考牙框。'
 }
 </script>
 </body></html>
